@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import {
   createInitialTimetable,
+  findClashingEntryIds,
   findConflicts,
+  formatMinutes,
+  getGridRange,
   getScheduleSuggestions,
   getTimeValidationError,
   INITIAL_DRAFT,
+  layoutDay,
   type TimetableDraft,
+  type TimetableEntry,
 } from "@/lib/timetable";
 
 describe("STMCDS timetable rules", () => {
@@ -63,5 +68,63 @@ describe("STMCDS timetable rules", () => {
   it("rejects an end time that is not later than the start time", () => {
     expect(getTimeValidationError("12:00", "10:00")).toBe("End time must be later than start time.");
     expect(getTimeValidationError("10:00", "10:00")).toBe("End time must be later than start time.");
+  });
+
+  it("keeps the grid from 8 am to 6 pm unless a class runs later", () => {
+    if (!seededClass) throw new Error("The demo seed must include CSC 201.");
+
+    expect(getGridRange(createInitialTimetable())).toEqual({ startMinutes: 8 * 60, endMinutes: 18 * 60 });
+    expect(getGridRange([{ ...seededClass, endTime: "20:30" }])).toEqual({
+      startMinutes: 8 * 60,
+      endMinutes: 21 * 60,
+    });
+    expect(formatMinutes(8 * 60)).toBe("8:00 AM");
+  });
+
+  it("puts overlapping classes side by side and keeps clear classes full width", () => {
+    if (!seededClass) throw new Error("The demo seed must include CSC 201.");
+    const overlapping: TimetableEntry = {
+      ...seededClass,
+      id: "demo-overlapping",
+      course: "MTH 201",
+      venue: "Lecture Room B",
+    };
+    const later: TimetableEntry = {
+      ...seededClass,
+      id: "demo-later",
+      course: "CSC 205",
+      startTime: "14:00",
+      endTime: "16:00",
+      venue: "Lecture Room C",
+    };
+
+    const laid = layoutDay([later, seededClass, overlapping]);
+
+    expect(laid.find((item) => item.entry.id === seededClass.id)).toMatchObject({ lane: 0, lanes: 2 });
+    expect(laid.find((item) => item.entry.id === "demo-overlapping")).toMatchObject({ lane: 1, lanes: 2 });
+    expect(laid.find((item) => item.entry.id === "demo-later")).toMatchObject({ lane: 0, lanes: 1 });
+  });
+
+  it("marks classes that share a venue, lecturer, or level at the same time", () => {
+    if (!seededClass) throw new Error("The demo seed must include CSC 201.");
+    const overlapping: TimetableEntry = {
+      ...seededClass,
+      id: "demo-overlapping",
+      course: "MTH 201",
+      venue: "Lecture Room B",
+    };
+    const otherDay: TimetableEntry = {
+      ...seededClass,
+      id: "demo-other-day",
+      course: "CSC 205",
+      day: "Thursday",
+      venue: "Lecture Room C",
+    };
+
+    const clashes = findClashingEntryIds([seededClass, overlapping, otherDay]);
+
+    expect(clashes).toContain(seededClass.id);
+    expect(clashes).toContain("demo-overlapping");
+    expect(clashes).not.toContain("demo-other-day");
   });
 });

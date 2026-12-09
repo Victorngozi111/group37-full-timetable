@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { WeekGrid } from "@/components/week-grid";
 import {
   createInitialTimetable,
   DAYS,
@@ -249,6 +250,21 @@ function Index() {
               title="Timetable Officer"
               detail={`${publishedCount} published · ${unpublishedCount} draft`}
             />
+            <section
+              aria-labelledby="officer-grid-title"
+              className="mb-6 rounded-md border border-border bg-card p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold tracking-widest text-muted-foreground">WEEK AT A GLANCE</p>
+                  <h3 id="officer-grid-title" className="mt-1 font-display text-xl">
+                    Every class this week
+                  </h3>
+                </div>
+                <GridLegend />
+              </div>
+              <WeekGrid entries={timetable} emptyMessage="No classes in this timetable yet." />
+            </section>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:gap-8">
               <section aria-labelledby="existing-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
                 <div className="mb-5 flex items-start justify-between gap-3">
@@ -386,6 +402,11 @@ function Index() {
                 entries={timetable.filter((entry) => entry.published && entry.level === studentLevel)}
                 emptyMessage={`No published classes for ${studentLevel.toLowerCase()} yet.`}
               />
+              <p className="mt-6 text-xs font-semibold tracking-widest text-muted-foreground">WEEK AT A GLANCE</p>
+              <WeekGrid
+                entries={timetable.filter((entry) => entry.published && entry.level === studentLevel)}
+                emptyMessage={`No published classes for ${studentLevel.toLowerCase()} yet.`}
+              />
             </section>
           </div>
         )}
@@ -402,6 +423,11 @@ function Index() {
                 <DemoSelect id="lecturer-picker" label="Choose a lecturer" value={lecturer} onChange={setLecturer} options={DEMO_LECTURERS} />
               </div>
               <PublishedClassList
+                entries={timetable.filter((entry) => entry.published && entry.lecturer === lecturer)}
+                emptyMessage="No published classes for this lecturer yet."
+              />
+              <p className="mt-6 text-xs font-semibold tracking-widest text-muted-foreground">WEEK AT A GLANCE</p>
+              <WeekGrid
                 entries={timetable.filter((entry) => entry.published && entry.lecturer === lecturer)}
                 emptyMessage="No published classes for this lecturer yet."
               />
@@ -441,6 +467,25 @@ function ScreenHeading({ eyebrow, title, detail }: { eyebrow: string; title: str
       <p className="mb-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
         <CheckCircle2 aria-hidden="true" className="size-3.5 text-success" />{detail}
       </p>
+    </div>
+  );
+}
+
+function GridLegend() {
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-[10px] text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2.5 rounded-sm border border-primary/50 bg-primary/10" />
+        Published
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2.5 rounded-sm border border-warning/60 bg-warning/25" />
+        Draft
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2.5 rounded-sm border border-destructive bg-destructive/10" />
+        Clash
+      </span>
     </div>
   );
 }

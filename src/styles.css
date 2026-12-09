@@ -206,3 +206,18 @@
 .conflict-surface {
   background: color-mix(in oklab, var(--destructive) 7%, var(--card));
 }
+
+.grid-slot-published {
+  background: color-mix(in oklab, var(--primary) 10%, var(--card));
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+.grid-slot-draft {
+  background: color-mix(in oklab, var(--warning) 22%, var(--card));
+  border-color: color-mix(in oklab, var(--warning) 65%, transparent);
+}
+
+.grid-slot-clash {
+  background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  border-color: var(--destructive);
+}

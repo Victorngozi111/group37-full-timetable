@@ -172,7 +172,7 @@ export function formatTime(time: string): string {
   return `${hour % 12 || 12}:${minutePart} ${period}`;
 }
 
-function minutesFromTime(time: string): number {
+export function minutesFromTime(time: string): number {
   const [hourPart = "0", minutePart = "0"] = time.split(":");
   return Number(hourPart) * 60 + Number(minutePart);
 }
@@ -183,4 +183,101 @@ function timeFromMinutes(minutes: number): string {
     .padStart(2, "0");
   const remainder = (minutes % 60).toString().padStart(2, "0");
   return `${hours}:${remainder}`;
+}
+
+export const GRID_START_MINUTES = 8 * 60;
+export const GRID_END_MINUTES = 18 * 60;
+export const GRID_SLOT_MINUTES = 60;
+
+export interface GridRange {
+  startMinutes: number;
+  endMinutes: number;
+}
+
+export interface PositionedEntry {
+  entry: TimetableEntry;
+  lane: number;
+  lanes: number;
+}
+
+export function getGridRange(entries: TimetableEntry[]): GridRange {
+  let startMinutes = GRID_START_MINUTES;
+  let endMinutes = GRID_END_MINUTES;
+
+  for (const entry of entries) {
+    const start = minutesFromTime(entry.startTime);
+    const end = minutesFromTime(entry.endTime);
+    if (start < startMinutes) startMinutes = Math.floor(start / GRID_SLOT_MINUTES) * GRID_SLOT_MINUTES;
+    if (end > endMinutes) endMinutes = Math.ceil(end / GRID_SLOT_MINUTES) * GRID_SLOT_MINUTES;
+  }
+
+  return { startMinutes, endMinutes };
+}
+
+export function layoutDay(entries: TimetableEntry[]): PositionedEntry[] {
+  const sorted = [...entries].sort(
+    (a, b) =>
+      minutesFromTime(a.startTime) - minutesFromTime(b.startTime) ||
+      minutesFromTime(a.endTime) - minutesFromTime(b.endTime),
+  );
+
+  const positioned: PositionedEntry[] = [];
+  let cluster: { entry: TimetableEntry; lane: number }[] = [];
+  let clusterEnd = -1;
+
+  const closeCluster = () => {
+    const lanes = cluster.reduce((widest, item) => Math.max(widest, item.lane + 1), 0);
+    for (const item of cluster) positioned.push({ entry: item.entry, lane: item.lane, lanes });
+    cluster = [];
+    clusterEnd = -1;
+  };
+
+  for (const entry of sorted) {
+    const start = minutesFromTime(entry.startTime);
+    const end = minutesFromTime(entry.endTime);
+
+    if (cluster.length > 0 && start >= clusterEnd) closeCluster();
+
+    let lane = 0;
+    while (cluster.some((item) => item.lane === lane && minutesFromTime(item.entry.endTime) > start)) {
+      lane += 1;
+    }
+
+    cluster.push({ entry, lane });
+    clusterEnd = Math.max(clusterEnd, end);
+  }
+
+  closeCluster();
+
+  return positioned;
+}
+
+export function findClashingEntryIds(entries: TimetableEntry[]): string[] {
+  const ids = new Set<string>();
+
+  for (let index = 0; index < entries.length; index += 1) {
+    const left = entries[index];
+    if (!left) continue;
+
+    for (let other = index + 1; other < entries.length; other += 1) {
+      const right = entries[other];
+      if (!right || left.day !== right.day) continue;
+
+      const overlaps =
+        minutesFromTime(left.startTime) < minutesFromTime(right.endTime) &&
+        minutesFromTime(left.endTime) > minutesFromTime(right.startTime);
+      if (!overlaps) continue;
+
+      if (left.venue === right.venue || left.lecturer === right.lecturer || left.level === right.level) {
+        ids.add(left.id);
+        ids.add(right.id);
+      }
+    }
+  }
+
+  return [...ids];
+}
+
+export function formatMinutes(minutes: number): string {
+  return formatTime(timeFromMinutes(minutes));
 }

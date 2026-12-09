@@ -2,3 +2,4 @@
 - [x] Build Student and Lecturer dashboards backed by the same published timetable.
 - [x] Save the demo in browser storage and add Reset Demo.
 - [x] Add metadata, responsive styling, and focused timetable-rule tests.
+- [x] Show the week as a day-by-time grid on all three screens, with overlapping classes side by side and clash markers.
