@@ -1,0 +1,4 @@
+- [x] Build the Timetable Officer screen with fictional seed data, conflict rules, suggestions, saving, and publishing.
+- [x] Build Student and Lecturer dashboards backed by the same published timetable.
+- [x] Save the demo in browser storage and add Reset Demo.
+- [x] Add metadata, responsive styling, and focused timetable-rule tests.
