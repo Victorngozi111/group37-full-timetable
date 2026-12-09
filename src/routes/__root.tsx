@@ -8,7 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -125,9 +127,32 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getUser().then(({ data }) => { if (active) setSignedIn(Boolean(data.user)); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT' && event !== 'USER_UPDATED') return;
+      setSignedIn(Boolean(session));
+      void router.invalidate();
+      if (event !== 'SIGNED_OUT') {
+        void queryClient.invalidateQueries();
+        if (router.state.location.pathname === '/auth') void router.navigate({ to: '/timetable' });
+      }
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <nav aria-label="App modes" className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-2 text-xs">
+        <span className="text-muted-foreground">Group 37 · Fictional records only</span>
+        <div className="flex gap-1">
+          <Button asChild variant="ghost" size="sm"><Link to="/">No-login demo</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link to={signedIn ? '/timetable' : '/auth'}>{signedIn ? 'My shared timetable' : 'Shared app · Sign in'}</Link></Button>
+        </div>
+      </nav>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

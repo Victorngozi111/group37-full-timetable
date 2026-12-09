@@ -1,5 +1,6 @@
-- [x] Build the Timetable Officer screen with fictional seed data, conflict rules, suggestions, saving, and publishing.
-- [x] Build Student and Lecturer dashboards backed by the same published timetable.
-- [x] Save the demo in browser storage and add Reset Demo.
-- [x] Add metadata, responsive styling, and focused timetable-rule tests.
-- [x] Show the week as a day-by-time grid on all three screens, with overlapping classes side by side and clash markers.
+# Group 37 shared app
+- [x] Connect this copy to Lovable Cloud without publishing.
+- [ ] Add protected role assignments, fictional catalog, timetable rules and concurrent-write protection.
+- [ ] Add authentication and shared officer/student/lecturer views, isolated from the existing demo.
+- [ ] Verify database permissions, all conflict boundaries and separate-session visibility.
+- [ ] Verify preview, report actual checks and missing setup, and commit without publishing.

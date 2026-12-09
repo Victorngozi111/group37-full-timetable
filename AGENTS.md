@@ -31,3 +31,12 @@ use the editor.
 
 ## STMCDS demo structure
 - Keep the three role views on the home page and make browser storage the shared timetable source; isolate scheduling rules in pure helpers with focused tests so all views stay consistent.
+
+## Authenticated shared timetable
+- Keep authenticated screens under the client-only `_authenticated` gate and validate every server function with the generated bearer middleware; browser sessions are unavailable during SSR.
+- Keep the home demo in browser storage and never copy it into application tables; demonstration bookings must not enter authenticated schedules.
+- Store role and student-level assignments in protected `user_roles` rows maintained through owner-controlled Cloud tools, never user metadata or a self-service role picker; prevents escalation.
+- Enforce every room, lecturer and level reservation with immediate PostgreSQL exclusion constraints on half-open minute ranges across drafts and published rows; simultaneous writes cannot bypass clash protection and adjacent bookings remain valid.
+- Use officer-scoped database checking for alternatives and database constraints again on writes; recommendations are snapshots, not reservations.
+- Treat published rows as immutable and use revision matching for draft edits and deletions; prevents stale changes and protects published schedules.
+- Maintain one root auth-state subscriber and clear protected query state before sign-out; prevents stale timetable access.
