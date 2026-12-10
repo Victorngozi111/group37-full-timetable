@@ -83,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "STMCDS | Timetable Management Demo" },
+      { title: "Campus Timetable" },
       {
         name: "description",
         content: "Fictional timetable management and conflict detection demo for DEP 201 Group 37.",
       },
       { name: "author", content: "DEP 201 Group 37" },
-      { property: "og:title", content: "STMCDS | Timetable Management Demo" },
+      { property: "og:title", content: "Campus Timetable" },
       {
         property: "og:description",
         content: "Fictional timetable management and conflict detection demo for DEP 201 Group 37.",
