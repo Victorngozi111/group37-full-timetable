@@ -1,9 +1,8 @@
-BEGIN;
-
 -- Grant initial admin access only through the database owner, never via signup.
 CREATE TABLE public.campus_admins (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE
 );
+--> statement-breakpoint
 CREATE TABLE public.campus_access_requests (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   requested_role public.timetable_role NOT NULL,
@@ -14,11 +13,15 @@ CREATE TABLE public.campus_access_requests (
   CHECK ((requested_role = 'student' AND student_level IS NOT NULL AND student_level IN (100,200,300,400))
     OR (requested_role <> 'student' AND student_level IS NULL))
 );
+--> statement-breakpoint
 ALTER TABLE public.campus_admins ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
 ALTER TABLE public.campus_access_requests ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
 REVOKE ALL ON public.campus_admins, public.campus_access_requests FROM PUBLIC, anon, authenticated;
+--> statement-breakpoint
 GRANT ALL ON public.campus_admins, public.campus_access_requests TO service_role;
-
+--> statement-breakpoint
 -- Signup metadata can create a request, but cannot grant any role.
 CREATE FUNCTION public.campus_record_signup_request()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
@@ -35,10 +38,12 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.campus_record_signup_request() FROM PUBLIC, anon, authenticated;
+--> statement-breakpoint
 CREATE TRIGGER campus_record_signup_request AFTER INSERT ON auth.users
 FOR EACH ROW EXECUTE FUNCTION public.campus_record_signup_request();
-
+--> statement-breakpoint
 CREATE FUNCTION public.campus_request_access(p_role public.timetable_role, p_level integer)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
@@ -58,7 +63,7 @@ BEGIN
     WHERE requests.status <> 'approved';
 END;
 $$;
-
+--> statement-breakpoint
 CREATE FUNCTION public.campus_access_status()
 RETURNS TABLE(is_admin boolean, requested_role public.timetable_role, student_level integer, status text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
@@ -68,7 +73,7 @@ AS $$
   FROM (SELECT auth.uid() uid) s LEFT JOIN public.campus_access_requests r ON r.user_id=s.uid
   WHERE s.uid IS NOT NULL;
 $$;
-
+--> statement-breakpoint
 CREATE FUNCTION public.campus_admin_queue()
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -89,7 +94,7 @@ BEGIN
   );
 END;
 $$;
-
+--> statement-breakpoint
 CREATE FUNCTION public.campus_review_request(p_user uuid, p_approve boolean, p_lecturer uuid DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
@@ -121,13 +126,19 @@ BEGIN
     reviewed_at=now() WHERE user_id=p_user;
 END;
 $$;
-
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.campus_request_access(public.timetable_role,integer) FROM PUBLIC, anon;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.campus_access_status() FROM PUBLIC, anon;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.campus_admin_queue() FROM PUBLIC, anon;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.campus_review_request(uuid,boolean,uuid) FROM PUBLIC, anon;
+--> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.campus_request_access(public.timetable_role,integer) TO authenticated;
+--> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.campus_access_status() TO authenticated;
+--> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.campus_admin_queue() TO authenticated;
+--> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.campus_review_request(uuid,boolean,uuid) TO authenticated;
-COMMIT;
