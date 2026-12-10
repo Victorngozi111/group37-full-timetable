@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "STMCDS Timetable Demo | DEP 201 Group 37",
+        title: "Campus Timetable Demo | DEP 201 Group 37",
       },
       {
         name: "description",
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "STMCDS Timetable Demo | DEP 201 Group 37",
+        content: "Campus Timetable Demo | DEP 201 Group 37",
       },
       {
         property: "og:description",
@@ -83,8 +83,8 @@ function Index() {
   const [timeError, setTimeError] = useState("");
   const [notice, setNotice] = useState("");
   const [savedDraftSignature, setSavedDraftSignature] = useState("");
-  const [studentLevel, setStudentLevel] = useState<Level>("200 Level");
-  const [lecturer, setLecturer] = useState<string>(DEMO_LECTURERS[0]);
+  const [studentLevel, setStudentLevel] = useState<Level | "">("");
+  const [lecturer, setLecturer] = useState<string>("");
 
   useEffect(() => {
     try {
@@ -155,7 +155,7 @@ function Index() {
     setConflicts([]);
     setSuggestions([]);
     setTimeError("");
-    setNotice(`${entry.course} saved as a draft.`);
+    setNotice(`${entry.course} saved as a draft. Publish it to show it on the dashboards.`);
   }
 
   function applySuggestion(suggestion: ScheduleSuggestion) {
@@ -167,7 +167,7 @@ function Index() {
     }));
     setConflicts([]);
     setSuggestions([]);
-    setNotice("Suggestion added. Check & Save to confirm.");
+    setNotice("Suggestion applied. The booking is not saved yet.");
     setSavedDraftSignature("");
   }
 
@@ -184,8 +184,8 @@ function Index() {
     }
     setTimetable(createInitialTimetable());
     setDraft({ ...INITIAL_DRAFT });
-    setStudentLevel("200 Level");
-    setLecturer(DEMO_LECTURERS[0]);
+    setStudentLevel("");
+    setLecturer("");
     setScreen("officer");
     setConflicts([]);
     setSuggestions([]);
@@ -206,9 +206,9 @@ function Index() {
               <p className="text-[10px] font-semibold tracking-widest text-primary-foreground/75 sm:text-[11px]">
                 DEP 201 · GROUP 37 · FACULTY OF COMPUTING
               </p>
-              <h1 className="mt-0.5 font-display text-xl leading-tight sm:text-2xl">STMCDS</h1>
+              <h1 className="mt-0.5 font-display text-xl leading-tight sm:text-2xl">Campus Timetable</h1>
               <p className="max-w-[31rem] text-[11px] leading-4 text-primary-foreground/80 sm:text-xs">
-                Smart Timetable Management and Conflict Detection System
+                Find classes and prevent timetable clashes
               </p>
             </div>
           </div>
@@ -220,7 +220,7 @@ function Index() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={resetDemo}
+              onClick={() => { if (window.confirm("Reset the sample timetable and clear your changes in this browser?")) resetDemo(); }}
               className="h-8 border-primary-foreground/30 bg-transparent px-2.5 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:px-3"
             >
               <RotateCcw aria-hidden="true" />
@@ -231,7 +231,7 @@ function Index() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-12 pt-5 sm:px-7 sm:pt-8">
-        <nav aria-label="Demo screens" className="mb-7 grid grid-cols-3 gap-1 rounded-md border border-border bg-card p-1">
+        <nav aria-label="Demo screens" className="mb-7 grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1.5 shadow-sm">
           <ScreenButton active={screen === "officer"} onClick={() => setScreen("officer")}>
             <BookOpen aria-hidden="true" /> Officer
           </ScreenButton>
@@ -252,7 +252,7 @@ function Index() {
             />
             <section
               aria-labelledby="officer-grid-title"
-              className="mb-6 rounded-md border border-border bg-card p-5 sm:p-6"
+              className="mb-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
             >
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -266,7 +266,7 @@ function Index() {
               <WeekGrid entries={timetable} emptyMessage="No classes in this timetable yet." />
             </section>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:gap-8">
-              <section aria-labelledby="existing-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+              <section aria-labelledby="existing-title" className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
                 <div className="mb-5 flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold tracking-widest text-muted-foreground">LIVE REGISTER</p>
@@ -302,7 +302,7 @@ function Index() {
                 )}
               </section>
 
-              <section aria-labelledby="add-class-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+              <section aria-labelledby="add-class-title" className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
                 <div className="mb-5">
                   <p className="text-xs font-semibold tracking-widest text-muted-foreground">NEW BOOKING</p>
                   <h3 id="add-class-title" className="mt-1 font-display text-xl">Add a class</h3>
@@ -373,7 +373,7 @@ function Index() {
 
                   <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row">
                     <Button type="submit" disabled={savedDraftSignature === draftSignature} className="sm:flex-1">
-                      <CheckCircle2 aria-hidden="true" /> Check &amp; Save
+                      <CheckCircle2 aria-hidden="true" /> Check &amp; save draft
                     </Button>
                     {unpublishedCount > 0 && (
                       <Button type="button" variant="outline" onClick={publishTimetable} className="sm:flex-1">
@@ -390,14 +390,16 @@ function Index() {
         {screen === "student" && (
           <div className="screen-enter">
             <ScreenHeading eyebrow="STUDENT VIEW" title="Student Dashboard" detail="Published timetable" />
-            <section aria-labelledby="student-classes-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+            <section aria-labelledby="student-classes-title" className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-xs font-semibold tracking-widest text-muted-foreground">YOUR CLASSES</p>
-                  <h3 id="student-classes-title" className="mt-1 font-display text-xl">{studentLevel}</h3>
+                  <h3 id="student-classes-title" className="mt-1 font-display text-xl">{studentLevel || "Select a schedule"}</h3>
                 </div>
                 <DemoSelect id="student-level" label="Choose your level" value={studentLevel} onChange={(value) => setStudentLevel(value as Level)} options={LEVELS} />
               </div>
+              {studentLevel ? <>
+              {lecturer ? <>
               <PublishedClassList
                 entries={timetable.filter((entry) => entry.published && entry.level === studentLevel)}
                 emptyMessage={`No published classes for ${studentLevel.toLowerCase()} yet.`}
@@ -407,6 +409,8 @@ function Index() {
                 entries={timetable.filter((entry) => entry.published && entry.level === studentLevel)}
                 emptyMessage={`No published classes for ${studentLevel.toLowerCase()} yet.`}
               />
+            </> : <p className="mt-5 rounded-xl bg-muted p-4 text-sm text-muted-foreground">Choose a level to see its published classes.</p>}
+            </> : <p className="mt-5 rounded-xl bg-muted p-4 text-sm text-muted-foreground">Choose a lecturer to see their published classes.</p>}
             </section>
           </div>
         )}
@@ -414,11 +418,11 @@ function Index() {
         {screen === "lecturer" && (
           <div className="screen-enter">
             <ScreenHeading eyebrow="LECTURER VIEW" title="Lecturer Dashboard" detail="Published timetable" />
-            <section aria-labelledby="lecturer-classes-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+            <section aria-labelledby="lecturer-classes-title" className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-xs font-semibold tracking-widest text-muted-foreground">YOUR TEACHING SCHEDULE</p>
-                  <h3 id="lecturer-classes-title" className="mt-1 font-display text-xl">{lecturer}</h3>
+                  <h3 id="lecturer-classes-title" className="mt-1 font-display text-xl">{lecturer || "Select a schedule"}</h3>
                 </div>
                 <DemoSelect id="lecturer-picker" label="Choose a lecturer" value={lecturer} onChange={setLecturer} options={DEMO_LECTURERS} />
               </div>
@@ -499,7 +503,7 @@ function DemoSelect<Value extends string>({
 }: {
   id: string;
   label: string;
-  value: Value;
+  value: Value | "";
   onChange: (value: string) => void;
   options: readonly Value[];
 }) {
@@ -508,7 +512,7 @@ function DemoSelect<Value extends string>({
       <Label htmlFor={id} className="text-xs text-muted-foreground">{label}</Label>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger id={id} className="mt-1.5 bg-background">
-          <SelectValue />
+          <SelectValue placeholder={label} />
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
