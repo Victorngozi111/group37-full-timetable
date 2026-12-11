@@ -140,6 +140,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      campus_access_status: { Args: Record<PropertyKey, never>; Returns: { is_admin: boolean; requested_role: Database["public"]["Enums"]["timetable_role"] | null; student_level: number | null; status: string | null }[] }
+      campus_admin_queue: { Args: Record<PropertyKey, never>; Returns: Json }
+      campus_request_access: { Args: { p_role: Database["public"]["Enums"]["timetable_role"]; p_level: number | null }; Returns: undefined }
+      campus_review_request: { Args: { p_user: string; p_approve: boolean; p_lecturer?: string }; Returns: undefined }
       check_timetable: {
         Args: {
           p_day: number
