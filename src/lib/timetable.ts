@@ -120,9 +120,16 @@ export function getScheduleSuggestions(
   }
 
   const duration = minutesFromTime(draft.endTime) - minutesFromTime(draft.startTime);
-  const availableStart = ["08:00", "12:00", "14:00", "16:00"].find((startTime) => {
+  // Prefer standard slots. A gap can also begin as soon as a booking ends.
+  const starts = new Set(["08:00", "12:00", "14:00", "16:00"]);
+  for (const entry of entries.filter((item) => item.day === draft.day).sort(
+    (a, b) => a.endTime.localeCompare(b.endTime),
+  )) {
+    if (minutesFromTime(entry.endTime) >= GRID_START_MINUTES) starts.add(entry.endTime);
+  }
+  const availableStart = [...starts].find((startTime) => {
     const endMinutes = minutesFromTime(startTime) + duration;
-    if (endMinutes > 18 * 60) return false;
+    if (endMinutes > GRID_END_MINUTES) return false;
     const endTime = timeFromMinutes(endMinutes);
     return (
       (startTime !== draft.startTime || endTime !== draft.endTime) &&
@@ -157,6 +164,7 @@ export function isTimetableEntryList(value: unknown): value is TimetableEntry[] 
         DAYS.includes(entry["day"] as Day) &&
         typeof entry["startTime"] === "string" &&
         typeof entry["endTime"] === "string" &&
+        getTimeValidationError(entry["startTime"], entry["endTime"]) === null &&
         typeof entry["venue"] === "string" &&
         typeof entry["published"] === "boolean"
       );

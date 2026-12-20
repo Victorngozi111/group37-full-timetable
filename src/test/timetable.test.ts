@@ -9,6 +9,7 @@ import {
   getScheduleSuggestions,
   getTimeValidationError,
   INITIAL_DRAFT,
+  isTimetableEntryList,
   layoutDay,
   type TimetableDraft,
   type TimetableEntry,
@@ -126,5 +127,29 @@ describe("STMCDS timetable rules", () => {
     expect(clashes).toContain(seededClass.id);
     expect(clashes).toContain("demo-overlapping");
     expect(clashes).not.toContain("demo-other-day");
+  });
+});
+
+describe("booking gaps and saved schedules", () => {
+  const booking = (startTime: string, endTime: string): TimetableEntry => ({
+    ...INITIAL_DRAFT, id: startTime, startTime, endTime, published: true,
+  });
+
+  it("finds a two-hour gap bounded by bookings even when all standard slots clash", () => {
+    const entries = [booking("11:30", "18:00"), booking("08:00", "09:30")];
+    const suggestion = getScheduleSuggestions(INITIAL_DRAFT, entries).find(s => s.kind === "time");
+    expect(suggestion).toMatchObject({ startTime: "09:30", endTime: "11:30" });
+  });
+
+  it("does not shorten a class to fit a gap or extend past closing", () => {
+    const entries = [booking("08:00", "09:31"), booking("11:30", "16:01")];
+    expect(getScheduleSuggestions(INITIAL_DRAFT, entries)).toEqual([]);
+  });
+
+  it("rejects malformed, backwards and zero-length times from browser storage", () => {
+    expect(isTimetableEntryList([booking("08:00", "09:30")])).toBe(true);
+    for (const start of ["25:00", "oops", "10:00", "09:30"]) {
+      expect(isTimetableEntryList([booking(start, "09:30")])).toBe(false);
+    }
   });
 });
